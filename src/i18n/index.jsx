@@ -7,14 +7,74 @@ const Ctx = createContext({ lang: 'en', t: (s) => s, setLang: () => {}, dir: 'lt
 
 const RTL = new Set(['ar', 'he', 'fa', 'ur', 'ps', 'sd', 'ug', 'yi', 'dv', 'ckb']);
 
-export function I18nProvider({ children }) {
-  const [lang, setLangState] = useState(() => {
-    try {
-      return localStorage.getItem('rc-lang') || 'en';
-    } catch {
-      return 'en';
+const SUPPORTED = new Set(LANGUAGES.map((l) => l.code));
+
+function saved() {
+  try {
+    const v = localStorage.getItem('rc-lang');
+    return v && SUPPORTED.has(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+function match(tag) {
+  if (!tag) return null;
+  if (SUPPORTED.has(tag)) return tag;
+  const base = tag.split('-')[0].toLowerCase();
+  if (base === 'zh') return /TW|HK|MO|Hant/i.test(tag) ? (SUPPORTED.has('zh-TW') ? 'zh-TW' : 'zh-CN') : 'zh-CN';
+  return SUPPORTED.has(base) ? base : null;
+}
+
+function fromBrowser() {
+  try {
+    for (const tag of navigator.languages || [navigator.language]) {
+      const m = match(tag);
+      if (m) return m;
     }
-  });
+  } catch {}
+  return null;
+}
+
+// Primary language per country. Multilingual countries prefer the browser language when it is one of theirs.
+const COUNTRY = {
+  US: 'en', GB: 'en', AU: 'en', NZ: 'en', IE: 'en', SG: 'en', NG: 'en', KE: 'en', ZA: 'en', PH: 'en', GH: 'en',
+  DE: 'de', AT: 'de', FR: 'fr', ES: 'es', MX: 'es', AR: 'es', CO: 'es', CL: 'es', PE: 'es', VE: 'es',
+  IT: 'it', PT: 'pt', BR: 'pt', NL: 'nl', PL: 'pl', CZ: 'cs', SK: 'sk', HU: 'hu', RO: 'ro', BG: 'bg',
+  GR: 'el', SE: 'sv', NO: 'no', DK: 'da', FI: 'fi', EE: 'et', LV: 'lv', LT: 'lt', UA: 'uk', RU: 'ru',
+  BY: 'be', HR: 'hr', RS: 'sr', SI: 'sl', TR: 'tr', IL: 'he', IR: 'fa', PK: 'ur',
+  SA: 'ar', AE: 'ar', EG: 'ar', QA: 'ar', KW: 'ar', BH: 'ar', OM: 'ar', JO: 'ar', LB: 'ar', IQ: 'ar', MA: 'ar', DZ: 'ar', TN: 'ar',
+  CN: 'zh-CN', TW: 'zh-TW', HK: 'zh-TW', JP: 'ja', KR: 'ko', VN: 'vi', TH: 'th', ID: 'id', MY: 'ms', BD: 'bn',
+  CA: ['en', 'fr'], CH: ['de', 'fr', 'it'], BE: ['nl', 'fr', 'de'], IN: ['en', 'hi'],
+};
+
+function fromCountry(cc) {
+  const v = cc && COUNTRY[cc];
+  if (!v) return null;
+  const opts = (Array.isArray(v) ? v : [v]).map(match).filter(Boolean);
+  const b = fromBrowser();
+  if (b && opts.includes(b)) return b;
+  return opts[0] || null;
+}
+
+export function I18nProvider({ children }) {
+  const [lang, setLangState] = useState(() => saved() || fromBrowser() || 'en');
+
+  // No manual pick yet: let the visitor's country (Vercel geo header) decide.
+  useEffect(() => {
+    if (saved()) return;
+    let alive = true;
+    fetch('/api/locale')
+      .then((r) => (r.ok ? r.json() : {}))
+      .then(({ country }) => {
+        const code = fromCountry(country);
+        if (alive && code && !saved()) setLangState(code);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
   const [dict, setDict] = useState({});
 
   useEffect(() => {

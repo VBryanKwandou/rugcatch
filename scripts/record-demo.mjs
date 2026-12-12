@@ -145,20 +145,30 @@ await scene('blink', async (page, mark) => {
 
 await scene('lang', async (page, mark) => {
   await page.goto(`${base}/`, { waitUntil: 'load' });
-  await page.waitForTimeout(900);
+  await page.waitForSelector('.hero-canvas');
+  await page.waitForTimeout(1200);
   mark('ready');
   await glide(page, page.locator('.theme-toggle').first());
-  await page.waitForTimeout(900);
-  await glide(page, page.locator('.lang-btn').first());
-  await page.waitForTimeout(500);
-  await page.locator('input.lang-search').pressSequentially('Indo', { delay: 90 });
-  await page.waitForTimeout(300);
-  await glide(page, page.locator('.lang-list button').first());
-  await page.waitForTimeout(2200);
-  await glide(page, page.locator('.lang-btn').first());
-  await page.locator('input.lang-search').pressSequentially('Japan', { delay: 90 });
-  await glide(page, page.locator('.lang-list button').first());
-  await page.waitForTimeout(2200);
+  await page.waitForTimeout(1100);
+  const pick = async (query) => {
+    await glide(page, page.locator('.lang-btn').first());
+    await page.waitForTimeout(450);
+    await page.locator('input.lang-search').pressSequentially(query, { delay: 85 });
+    await page.waitForTimeout(450);
+    const first = page.locator('.lang-list button').first();
+    const box = await first.boundingBox();
+    if (box) await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
+    await first.click({ force: true, timeout: 5000 });
+  };
+  await pick('Span');
+  mark('es');
+  await page.waitForTimeout(2300);
+  await pick('Japan');
+  mark('ja');
+  await page.waitForTimeout(2300);
+  await pick('English');
+  mark('en');
+  await page.waitForTimeout(1800);
   // leave the browser state clean for the next run
   await page.evaluate(() => localStorage.clear());
 });

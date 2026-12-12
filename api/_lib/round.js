@@ -100,6 +100,11 @@ let deckBuilding = null;
 export async function buildDeck() {
   if (deckCache && deckCache.until > Date.now()) return deckCache.deck;
   if (!deckBuilding) deckBuilding = makeDeck().finally(() => (deckBuilding = null));
+  // serve the previous line-up (up to 15 minutes old) while a fresh one builds
+  if (deckCache && deckCache.until > Date.now() - 12 * 60_000) {
+    deckBuilding.catch(() => {});
+    return deckCache.deck;
+  }
   return deckBuilding;
 }
 
