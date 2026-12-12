@@ -3,7 +3,7 @@
   "outputDirectory": "dist",
   "functions": { "api/**/*.js": { "maxDuration": 30 } },
   "rewrites": [
-    { "source": "/((?!api/|i18n/|assets/|.*\.(?:png|svg|json|ico|txt|webmanifest)$).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|i18n/|assets/|.*[.](?:png|svg|json|ico|txt|webmanifest)$).*)", "destination": "/index.html" }
   ],
   "headers": [
     {
