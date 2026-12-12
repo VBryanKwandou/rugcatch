@@ -16,7 +16,7 @@
     "e2e": "node tests/e2e/run.mjs"
   },
   "engines": {
-    "node": ">=20"
+    "node": "22.x"
   },
   "dependencies": {
     "@fontsource/fraunces": "^5.3.1",
@@ -41,5 +41,10 @@
   },
   "devDependencies": {
     "playwright": "^1.66.0"
+  },
+  "overrides": {
+    "rpc-websockets": {
+      "uuid": "^11.1.0"
+    }
   }
 }
