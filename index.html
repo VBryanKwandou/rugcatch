@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Rugcatch: catch the thieves, earn the airdrop</title>
+    <meta name="description" content="A 60-second chase through a night market where real Solana tokens with red flags run as thieves. Live CoinGecko data, Solana devnet rewards, playable from a Blink." />
+    <meta property="og:title" content="Rugcatch: catch the thieves, earn the airdrop" />
+    <meta property="og:description" content="Real Solana tokens with red flags run as thieves. Catch them, learn the signs, claim a devnet airdrop." />
+    <meta property="og:image" content="/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0f0d1c" />
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <script>
+      try {
+        var t = localStorage.getItem('rc-theme');
+        if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

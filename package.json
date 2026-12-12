@@ -1,0 +1,45 @@
+{
+  "name": "rugcatch",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An airdrop you earn by catching scam tokens. Live CoinGecko data, Solana devnet rewards.",
+  "scripts": {
+    "dev": "node scripts/dev-server.js",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/core.test.js",
+    "setup:mint": "node scripts/create-reward-mint.js",
+    "i18n": "node scripts/translate.js",
+    "serve": "node scripts/dev-server.js --prod",
+    "shots": "node scripts/shoot.mjs",
+    "e2e": "node tests/e2e/run.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@fontsource/fraunces": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/manrope": "^5.3.2",
+    "@solana/spl-token": "^0.4.15",
+    "@solana/spl-token-metadata": "^0.1.6",
+    "@solana/wallet-adapter-base": "^0.9.28",
+    "@solana/wallet-adapter-coinbase": "^0.1.24",
+    "@solana/wallet-adapter-ledger": "^0.9.30",
+    "@solana/wallet-adapter-phantom": "^0.9.30",
+    "@solana/wallet-adapter-react": "^0.15.40",
+    "@solana/wallet-adapter-solflare": "^0.6.34",
+    "@solana/wallet-adapter-trust": "^0.1.18",
+    "@solana/web3.js": "^1.99.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "bs58": "^6.0.0",
+    "buffer": "^6.0.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "vite": "^5.4.21"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0"
+  }
+}

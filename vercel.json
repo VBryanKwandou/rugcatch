@@ -1,0 +1,20 @@
+{
+  "buildCommand": "vite build",
+  "outputDirectory": "dist",
+  "functions": { "api/**/*.js": { "maxDuration": 30 } },
+  "rewrites": [
+    { "source": "/((?!api/|i18n/|assets/|.*\.(?:png|svg|json|ico|txt|webmanifest)$).*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/actions.json",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Access-Control-Allow-Methods", "value": "GET,POST,PUT,OPTIONS" },
+        { "key": "Access-Control-Allow-Headers", "value": "Content-Type, Authorization, Content-Encoding, Accept-Encoding, X-Accept-Action-Version, X-Accept-Blockchain-Ids" },
+        { "key": "X-Action-Version", "value": "2.4" },
+        { "key": "X-Blockchain-Ids", "value": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1" }
+      ]
+    }
+  ]
+}

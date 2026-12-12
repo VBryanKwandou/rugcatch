@@ -1,0 +1,61 @@
+{
+  "base": "http://127.0.0.1:5192",
+  "startedAt": "2026-12-12T04:33:25.701Z",
+  "steps": [
+    {
+      "name": "round loaded with live CoinGecko line-up",
+      "at": "2026-12-12T04:34:11.614Z",
+      "coins": 8
+    },
+    {
+      "name": "round finished",
+      "at": "2026-12-12T04:34:47.691Z",
+      "heading": "You caught 4 of 4 thieves"
+    },
+    {
+      "name": "wallet connected",
+      "at": "2026-12-12T04:34:51.500Z",
+      "wallet": "B6Xo3surBRgUHjgnpHrNUG5DoyeCNwQbwzJ8UboUToJc"
+    },
+    {
+      "name": "reward claimed on devnet",
+      "at": "2026-12-12T04:35:00.393Z",
+      "signature": "5y6H9UrNxhM9Ji71i4c48JvrtiHKFiZEzzxmrJpCk2RoRmsLHMz4o6gAr7zxbqC3kTtqYFzxuBvHC8pDXvdD7bXA",
+      "amount": 40,
+      "memo": "\"rugcatch:claim:2604c2d20151:4/4:B6Xo3surBRgUHjgnpHrNUG5DoyeCNwQbwzJ8UboUToJc\""
+    },
+    {
+      "name": "token check returned a verdict",
+      "at": "2026-12-12T04:35:03.770Z"
+    },
+    {
+      "name": "theme switched",
+      "at": "2026-12-12T04:35:08.684Z",
+      "theme": "dark"
+    },
+    {
+      "name": "language switched",
+      "at": "2026-12-12T04:35:15.575Z",
+      "h1": "Stop replying for airdrops.\nCatch the thieves."
+    },
+    {
+      "name": "Blink signed and landed on devnet",
+      "at": "2026-12-12T04:35:17.620Z",
+      "token": "PONKE",
+      "message": "PONKE plays as a THIEF. The creator can still print new tokens, which dilutes everyone who holds it. The 10 biggest wallets hold 52% of the supply. A few people can crash the price. Data: CoinGecko.",
+      "signature": "HbrtJrXJJpyvFvJyFF6k1Xau1VZMTnuyWUCiVyCRVUsRYKP31hmMj56LGL1XSyQboPEGPqWSU5s8Swhu5B5JQH1"
+    }
+  ],
+  "errors": [],
+  "claim": {
+    "signature": "5y6H9UrNxhM9Ji71i4c48JvrtiHKFiZEzzxmrJpCk2RoRmsLHMz4o6gAr7zxbqC3kTtqYFzxuBvHC8pDXvdD7bXA",
+    "wallet": "B6Xo3surBRgUHjgnpHrNUG5DoyeCNwQbwzJ8UboUToJc",
+    "amount": 40
+  },
+  "blink": {
+    "signature": "HbrtJrXJJpyvFvJyFF6k1Xau1VZMTnuyWUCiVyCRVUsRYKP31hmMj56LGL1XSyQboPEGPqWSU5s8Swhu5B5JQH1",
+    "message": "PONKE plays as a THIEF. The creator can still print new tokens, which dilutes everyone who holds it. The 10 biggest wallets hold 52% of the supply. A few people can crash the price. Data: CoinGecko.",
+    "token": "5z3EqYQo9HiCEs3R84RCDMu2n7anpDMxRhdK8PSWmrRC"
+  },
+  "finishedAt": "2026-12-12T04:35:17.620Z"
+}

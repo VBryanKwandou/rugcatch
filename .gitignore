@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-pilot/
+.env
+.env.*
+!.env.example
+.vercel/
+npm-install.log
+*.log
+docs/e2e/video/
