@@ -8,3 +8,4 @@ dist-pilot/
 npm-install.log
 *.log
 docs/e2e/video/
+dist-prof/

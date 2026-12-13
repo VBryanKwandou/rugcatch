@@ -11,6 +11,12 @@ export const PLAYER_SPEED = 3.1; // tiles per second
 export const COIN_BASE_SPEED = 2.0;
 export const CATCH_RADIUS = 0.62;
 export const FLEE_RADIUS = 3.4;
+// Dash: a short burst of speed with a cooldown. Logged as its own input so the
+// server replays it exactly like the browser ran it.
+export const INPUT_DASH = 99;
+export const DASH_TICKS = 9; // 0.3 s
+export const DASH_COOLDOWN = 54; // 1.8 s
+export const DASH_MULT = 2.25;
 
 // Harbour night-market district. 18 columns x 16 rows.
 // . street   P plaza   D dock (walkable)   B building   S stall   T tree   W water
@@ -83,7 +89,7 @@ export function createSim(cfg) {
     tick: 0,
     timeLeft: ROUND_TICKS,
     over: false,
-    player: { x: PLAYER_START.x, y: PLAYER_START.y, dir: -1, moving: false },
+    player: { x: PLAYER_START.x, y: PLAYER_START.y, dir: -1, face: 0, moving: false, dash: 0, dashCd: 0 },
     coins: [],
     caught: [],
     wrong: 0,
@@ -157,22 +163,32 @@ function chooseNext(s, c) {
   c.ldy = dy;
 }
 
-/** Advance one tick. `dir` is -1 (stand still) or 0..15. */
-export function step(s, dir) {
+/** Advance one tick. `dir` is -1 (stand still) or 0..15. `dash` starts a dash when it is ready. */
+export function step(s, dir, dash = false) {
   if (s.over) return;
   s.tick++;
   s.timeLeft--;
   const p = s.player;
-  p.dir = dir;
-  p.moving = dir >= 0;
-  if (dir >= 0) {
-    const v = DIRS[dir];
-    const d = PLAYER_SPEED / TICK_RATE;
+  if (dir >= 0) p.face = dir;
+  if (dash && p.dashCd === 0) {
+    p.dash = DASH_TICKS;
+    p.dashCd = DASH_COOLDOWN;
+    s.events.push({ type: 'dash', x: p.x, y: p.y, dir: p.face });
+  }
+  // a dash carries the guard forward even from a standstill
+  const moveDir = dir >= 0 ? dir : p.dash > 0 ? p.face : -1;
+  p.dir = moveDir;
+  p.moving = moveDir >= 0;
+  if (moveDir >= 0) {
+    const v = DIRS[moveDir];
+    const d = (PLAYER_SPEED * (p.dash > 0 ? DASH_MULT : 1)) / TICK_RATE;
     const nx = p.x + v[0] * d;
     const ny = p.y + v[1] * d;
     if (walkable(nx, p.y)) p.x = nx;
     if (walkable(p.x, ny)) p.y = ny;
   }
+  if (p.dash > 0) p.dash--;
+  if (p.dashCd > 0) p.dashCd--;
 
   for (const c of s.coins) {
     if (!c.alive) continue;
@@ -240,7 +256,8 @@ export function qualifies(r) {
 }
 
 /**
- * Replays a recorded round. `inputs` is a list of [tick, dir] changes, sorted by tick.
+ * Replays a recorded round. `inputs` is a list of [tick, dir] changes, sorted by tick,
+ * where dir INPUT_DASH (99) is a one-off dash press instead of a direction change.
  * Returns the same result the player saw if the log is genuine.
  */
 export function replay(cfg, inputs) {
@@ -249,11 +266,13 @@ export function replay(cfg, inputs) {
   let dir = -1;
   let guard = 0;
   while (!s.over && guard++ < ROUND_TICKS + 10) {
+    let dash = false;
     while (k < inputs.length && inputs[k][0] <= s.tick) {
-      dir = inputs[k][1];
+      if (inputs[k][1] === INPUT_DASH) dash = true;
+      else dir = inputs[k][1];
       k++;
     }
-    step(s, dir);
+    step(s, dir, dash);
   }
   return scoreOf(s);
 }

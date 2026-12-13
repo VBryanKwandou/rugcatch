@@ -1,5 +1,5 @@
 import { verifyRound } from './_lib/round.js';
-import { replay, qualifies, ROUND_TICKS, TICK_RATE } from '../src/shared/sim.js';
+import { replay, qualifies, ROUND_TICKS, TICK_RATE, INPUT_DASH } from '../src/shared/sim.js';
 import { parseWallet, rewardBalance, buildRewardTx, recentCatches } from './_lib/solana.js';
 import { json, body, fail } from './_lib/http.js';
 
@@ -14,7 +14,7 @@ export default async function handler(req, res) {
     const owner = parseWallet(b.wallet);
     if (!owner) return json(res, 400, { error: 'Connect a valid Solana wallet first.' });
     const inputs = Array.isArray(b.inputs) ? b.inputs : [];
-    if (inputs.length > 4000 || !inputs.every((x) => Array.isArray(x) && Number.isInteger(x[0]) && Number.isInteger(x[1]) && x[1] >= -1 && x[1] <= 15 && x[0] >= 0 && x[0] <= ROUND_TICKS)) {
+    if (inputs.length > 4000 || !inputs.every((x) => Array.isArray(x) && Number.isInteger(x[0]) && Number.isInteger(x[1]) && ((x[1] >= -1 && x[1] <= 15) || x[1] === INPUT_DASH) && x[0] >= 0 && x[0] <= ROUND_TICKS)) {
       return json(res, 400, { error: 'The recorded moves are not valid.' });
     }
     const age = Date.now() - round.iat;

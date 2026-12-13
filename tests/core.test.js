@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { judge } from '../src/shared/rules.js';
-import { replay, qualifies, createSim, step, scoreOf, ROUND_TICKS } from '../src/shared/sim.js';
+import { replay, qualifies, createSim, step, scoreOf, ROUND_TICKS, INPUT_DASH, DASH_TICKS, DASH_COOLDOWN, PLAYER_SPEED, TICK_RATE } from '../src/shared/sim.js';
 
 process.env.ROUND_SECRET = 'test-secret-for-unit-tests';
 const { signRound, verifyRound, speedFromVol, evidence } = await import('../api/_lib/round.js');
@@ -56,6 +56,32 @@ test('replay matches a live run with the same moves', () => {
     step(s, dir);
   }
   assert.deepEqual(scoreOf(s), replay(cfg, inputs));
+});
+
+test('a dash covers more ground and the replay reproduces it', () => {
+  const inputs = [[0, 0], [10, INPUT_DASH], [100, 2], [130, INPUT_DASH], [131, INPUT_DASH], [260, 4]];
+  const s = createSim(cfg);
+  let k = 0, dir = -1;
+  while (!s.over && s.tick < ROUND_TICKS + 5) {
+    let dash = false;
+    while (k < inputs.length && inputs[k][0] <= s.tick) {
+      const v = inputs[k++][1];
+      if (v === INPUT_DASH) dash = true; else dir = v;
+    }
+    step(s, dir, dash);
+  }
+  assert.deepEqual(scoreOf(s), replay(cfg, inputs));
+  // a dash right after another one is ignored until the cooldown ends
+  const a = createSim({ seed: 5, coins: [{ thief: true, speed: 0.1 }] });
+  step(a, 0, true);
+  assert.equal(a.player.dashCd, DASH_COOLDOWN - 1);
+  step(a, 0, true);
+  assert.equal(a.player.dashCd, DASH_COOLDOWN - 2);
+  // dashing moves the guard further than walking for the same ticks
+  const walk = createSim({ seed: 5, coins: [{ thief: true, speed: 0.1 }] });
+  const run = createSim({ seed: 5, coins: [{ thief: true, speed: 0.1 }] });
+  for (let i = 0; i < DASH_TICKS; i++) { step(walk, 0); step(run, 0, i === 0); }
+  assert.ok(run.player.x - walk.player.x > (PLAYER_SPEED / TICK_RATE) * DASH_TICKS * 0.5);
 });
 
 test('reward rule: 3 thieves, at most 1 mistake', () => {

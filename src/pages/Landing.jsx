@@ -20,10 +20,17 @@ function useRound() {
 function HeroDemo({ round }) {
   const ref = useRef(null);
   const theme = useThemeValue();
+  const { t } = useI18n();
+  const tRef = useRef(t);
+  tRef.current = t;
   const game = useRef(null);
+  // the town is alive straight away; the live line-up joins as soon as CoinGecko answers
   useEffect(() => {
-    if (!round || !ref.current) return;
-    const g = new Game(ref.current, { ...round, seed: round.seed ^ 0x9e3779b9 }, { autopilot: true, theme: theme === 'dark' ? 'night' : 'dusk', zoom: 1.35, overview: true });
+    if (!ref.current) return;
+    const g = new Game(ref.current, { seed: 7, coins: [] }, {
+      autopilot: true, theme: theme === 'dark' ? 'night' : 'dusk', zoom: 1.35, overview: true, fireworks: true,
+      t: (s, v) => tRef.current(s, v),
+    });
     game.current = g;
     g.start();
     const io = new IntersectionObserver(([e]) => (e.isIntersecting ? g.start() : g.stop()));
@@ -32,11 +39,14 @@ function HeroDemo({ round }) {
       io.disconnect();
       g.destroy();
     };
+  }, []);
+  useEffect(() => {
+    if (round && game.current) game.current.setRound({ ...round, seed: round.seed ^ 0x9e3779b9 });
   }, [round]);
   useEffect(() => {
     game.current?.setTheme(theme === 'dark' ? 'night' : 'dusk');
   }, [theme]);
-  return <canvas ref={ref} className="hero-canvas" aria-label="Animated demo of the game: a guard chases masked coins through a night market" />;
+  return <canvas ref={ref} className="hero-canvas" aria-label={t('Animated demo of the game: a guard chases masked coins through a night market')} />;
 }
 
 function Ticker({ coins }) {
@@ -171,7 +181,7 @@ export default function Landing() {
               <span className="stage-title">{t('Harbour night market')}</span>
               <span className="stage-sub">{t('demo on autopilot')}</span>
             </div>
-            {round ? <HeroDemo round={round} /> : <div className="hero-canvas skeleton" />}
+            <HeroDemo round={round} />
             <div className="stage-glare" aria-hidden="true" />
           </div>
         </Tilt>

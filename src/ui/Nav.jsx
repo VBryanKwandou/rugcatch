@@ -3,6 +3,7 @@ import { Link } from '../router.jsx';
 import { Logo } from './Logo.jsx';
 import { LangPicker } from './LangPicker.jsx';
 import { ThemeToggle } from './ThemeToggle.jsx';
+import { SoundToggle } from './SoundToggle.jsx';
 import { WalletButton } from './WalletModal.jsx';
 import { useI18n } from '../i18n/index.jsx';
 
@@ -39,6 +40,7 @@ export function Nav({ path }) {
         </nav>
         <div className="nav-tools">
           <LangPicker />
+          <SoundToggle />
           <ThemeToggle />
           <WalletButton compact={false} />
           <button className="nav-burger" aria-label={t('Menu')} aria-expanded={open} onClick={() => setOpen((o) => !o)}>

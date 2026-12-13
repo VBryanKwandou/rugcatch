@@ -3,8 +3,11 @@ import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { Transaction } from '@solana/web3.js';
 import { api } from '../api.js';
 import { Game } from '../game/engine.js';
-import { sfx } from '../game/sound.js';
-import { qualifies, ROUND_SECONDS, TICK_RATE } from '../shared/sim.js';
+import { IslandWalk, islandMinimap } from '../game/island.js';
+import { WALK_SPEED, ISLAND_R, LANDMARKS } from '../shared/world.js';
+import { playSfx, setTrack, setIntensity, unlockAudio, setAudioSettings } from '../audio/index.js';
+import { useAudio } from '../ui/SoundToggle.jsx';
+import { qualifies, ROUND_SECONDS, TICK_RATE, DASH_COOLDOWN } from '../shared/sim.js';
 import { useThemeValue } from '../theme.js';
 import { useI18n } from '../i18n/index.jsx';
 import { Link } from '../router.jsx';
@@ -31,12 +34,21 @@ export default function Play() {
   const gameRef = useRef(null);
   const [round, setRound] = useState(null);
   const [error, setError] = useState('');
-  const [phase, setPhase] = useState('loading'); // loading | brief | countdown | playing | result
+  const [phase, setPhase] = useState('loading'); // loading | brief | countdown | playing | result | island
+  const [mode, setMode] = useState('round'); // round | island (the free walk)
+  const [island, setIsland] = useState(null);
   const [count, setCount] = useState(3);
-  const [hud, setHud] = useState({ time: ROUND_SECONDS, caught: 0, thieves: 0, wrong: 0 });
+  const [hud, setHud] = useState({ time: ROUND_SECONDS, caught: 0, thieves: 0, wrong: 0, dash: 1 });
   const [result, setResult] = useState(null);
   const [paused, setPaused] = useState(false);
-  const [muted, setMuted] = useState(sfx.muted);
+  const audio = useAudio();
+  const tRef = useRef(t);
+  tRef.current = t;
+
+  useEffect(() => {
+    setTrack('harbour');
+    return () => setIntensity(false);
+  }, []);
 
   const load = useCallback(() => {
     setPhase('loading');
@@ -53,26 +65,70 @@ export default function Play() {
 
   useEffect(load, [load]);
 
-  // build the game whenever a new round arrives
+  // build the game whenever a new round arrives, or the free walk when the guard leaves the market
   useEffect(() => {
-    if (!round || !canvasRef.current) return;
+    if (!canvasRef.current) return;
+    if (mode === 'island') {
+      const w = new IslandWalk(canvasRef.current, {
+        theme: theme === 'dark' ? 'night' : 'dusk',
+        t: (str, v) => tRef.current(str, v),
+        onEvent: (e) => e.type === 'dash' && playSfx('dash'),
+        onInfo: setIsland,
+      });
+      gameRef.current = w;
+      w.start();
+      return () => w.destroy();
+    }
+    if (!round) return;
     const g = new Game(canvasRef.current, round, {
       theme: theme === 'dark' ? 'night' : 'dusk',
       autopilot: PILOT,
       loop: false,
-      onEvent: (e) => (e.type === 'catch' ? sfx.catch() : sfx.wrong()),
+      t: (str, v) => tRef.current(str, v),
+      onEvent: (e) => {
+        if (e.type === 'catch') playSfx('catch', e.streak);
+        else if (e.type === 'wrong') playSfx('wrong');
+        else if (e.type === 'dash') playSfx('dash');
+        else if (e.type === 'second') {
+          playSfx('heartbeat', e.left);
+          setIntensity(true);
+        }
+      },
       onEnd: (r) => {
         const ok = qualifies(r);
-        sfx.end(ok);
+        setIntensity(false);
+        playSfx(ok ? 'win' : 'lose');
+        if (ok) {
+          gameRef.current.celebrate();
+          [500, 1200, 1900].forEach((ms) => setTimeout(() => playSfx('firework'), ms));
+        }
         setResult({ ...r, ok, caughtSet: new Set(gameRef.current.sim.caught) });
-        setTimeout(() => setPhase('result'), 700);
+        setTimeout(() => {
+          setPhase('result');
+          setTrack('harbour');
+        }, 900);
       },
     });
     g.paused = true;
     gameRef.current = g;
     g.start();
     return () => g.destroy();
-  }, [round]);
+  }, [round, mode]);
+
+  const walkIsland = () => {
+    unlockAudio();
+    setTrack('harbour');
+    setIsland(null);
+    setMode('island');
+    setPhase('island');
+    setTimeout(() => canvasRef.current?.focus(), 60);
+  };
+
+  const leaveIsland = () => {
+    setMode('round');
+    setIsland(null);
+    setPhase(round ? 'brief' : 'loading');
+  };
 
   useEffect(() => {
     gameRef.current?.setTheme(theme === 'dark' ? 'night' : 'dusk');
@@ -84,26 +140,28 @@ export default function Play() {
     const id = setInterval(() => {
       const s = gameRef.current?.sim;
       if (!s) return;
-      setHud({ time: Math.ceil(s.timeLeft / TICK_RATE), caught: s.caught.length, thieves: s.coins.filter((c) => c.thief).length, wrong: s.wrong });
+      setHud({ time: Math.ceil(s.timeLeft / TICK_RATE), caught: s.caught.length, thieves: s.coins.filter((c) => c.thief).length, wrong: s.wrong, dash: 1 - s.player.dashCd / DASH_COOLDOWN });
       setPaused(gameRef.current.paused);
     }, 100);
     return () => clearInterval(id);
   }, [phase]);
 
   const begin = () => {
-    sfx.unlock();
+    unlockAudio();
+    setTrack('chase');
+    gameRef.current?.startIntro();
     setPhase('countdown');
     setCount(3);
     let n = 3;
-    sfx.count(false);
+    playSfx('count');
     const id = setInterval(() => {
       n--;
       if (n > 0) {
         setCount(n);
-        sfx.count(false);
+        playSfx('count');
       } else {
         clearInterval(id);
-        sfx.count(true);
+        playSfx('go');
         setCount(0);
         setPhase('playing');
         if (gameRef.current) gameRef.current.paused = false;
@@ -145,8 +203,8 @@ export default function Play() {
                   <svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" /></svg>
                 )}
               </button>
-              <button onClick={() => { sfx.setMuted(!muted); setMuted(!muted); }} aria-label={muted ? t('Sound on') : t('Sound off')}>
-                {muted ? (
+              <button onClick={() => setAudioSettings({ muted: !audio.muted })} aria-label={audio.muted ? t('Sound on') : t('Sound off')}>
+                {audio.muted ? (
                   <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
                 ) : (
                   <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9h4l5-4v14l-5-4H4zM17 8.5c1.5 2 1.5 5 0 7M19.5 6c3 3.5 3 8.5 0 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
@@ -156,6 +214,20 @@ export default function Play() {
             <CgAttribution compact />
           </div>
         )}
+        {phase === 'playing' && (
+          <button
+            className={`dash-btn ${hud.dash >= 1 ? 'ready' : ''}`}
+            style={{ '--cd': Math.max(0, Math.min(1, hud.dash)) }}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              gameRef.current?.dash();
+            }}
+            aria-label={t('Dash')}
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z" fill="currentColor" /></svg>
+            <span>{t('Dash')}</span>
+          </button>
+        )}
         {phase === 'playing' && paused && (
           <div className="overlay soft">
             <div className="panel small">
@@ -164,7 +236,7 @@ export default function Play() {
             </div>
           </div>
         )}
-        {phase === 'playing' && <p className="touch-hint">{t('Hold where you want to run. Keys: WASD or arrows. P pauses.')}</p>}
+        {phase === 'playing' && <p className="touch-hint">{t('Hold where you want to run, double tap to dash. Keys: WASD or arrows, Space dashes, P pauses.')}</p>}
 
         {phase === 'loading' && (
           <div className="overlay">
@@ -185,7 +257,24 @@ export default function Play() {
           </div>
         )}
 
-        {phase === 'brief' && round && <Brief round={round} onStart={begin} />}
+        {phase === 'island' && <IslandHud info={island} onLeave={leaveIsland} onHome={() => gameRef.current?.home?.()} />}
+        {phase === 'island' && (
+          <button
+            className={`dash-btn ${island && island.dash >= 1 ? 'ready' : ''}`}
+            style={{ '--cd': island ? Math.max(0, Math.min(1, island.dash)) : 1 }}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              gameRef.current?.dash();
+            }}
+            aria-label={t('Dash')}
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z" fill="currentColor" /></svg>
+            <span>{t('Dash')}</span>
+          </button>
+        )}
+        {phase === 'island' && <p className="touch-hint">{t('Hold where you want to walk, double tap to dash. Keys: WASD or arrows, Space dashes.')}</p>}
+
+        {phase === 'brief' && round && <Brief round={round} onStart={begin} onWalk={walkIsland} />}
 
         {phase === 'countdown' && (
           <div className="overlay clear">
@@ -199,7 +288,7 @@ export default function Play() {
   );
 }
 
-function Brief({ round, onStart }) {
+function Brief({ round, onStart, onWalk }) {
   const { t } = useI18n();
   const thieves = round.coins.filter((c) => c.thief).length;
   useEffect(() => {
@@ -230,11 +319,87 @@ function Brief({ round, onStart }) {
             </span>
           ))}
         </div>
-        <p className="brief-controls">{t('Move with WASD or the arrow keys, or hold your finger where you want to go. Catch at least three thieves with one mistake at most to earn the reward.')}</p>
-        <button className="btn btn-primary btn-lg" onClick={onStart} autoFocus>{t('Start the 60-second round')}</button>
+        <p className="brief-controls">{t('Move with WASD or the arrow keys, or hold your finger where you want to go. Space (or a double tap) dashes. Catch at least three thieves with one mistake at most to earn the reward.')}</p>
+        <div className="brief-actions">
+          <button className="btn btn-primary btn-lg" onClick={onStart} autoFocus>{t('Start the 60-second round')}</button>
+          <button className="btn btn-ghost btn-lg" onClick={onWalk}>{t('Walk the island first')}</button>
+        </div>
+        <p className="brief-walk">{t('The market is on the south quay of an island town {n} tiles across. From the Clock Tower at its centre, the nearest shore is more than {m} minutes away on foot. No timer and no coins out there, only the town.', { n: (ISLAND_R * 2).toLocaleString('en-US'), m: Math.floor((ISLAND_R - 46) / WALK_SPEED / 60) })}</p>
         <CgAttribution compact />
       </div>
     </div>
+  );
+}
+
+
+function IslandHud({ info, onLeave, onHome }) {
+  const { t } = useI18n();
+  const mapRef = useRef(null);
+  const names = {
+    'Lantern Market': t('Lantern Market'), 'Harbour Front': t('Harbour Front'), 'Clock Square': t('Clock Square'),
+    'Old Town': t('Old Town'), 'Canal Ring': t('Canal Ring'), 'Mill Gardens': t('Mill Gardens'), 'North Quarter': t('North Quarter'),
+    'Lighthouse Quarter': t('Lighthouse Quarter'), 'Net Makers Quarter': t('Net Makers Quarter'), 'North Beach': t('North Beach'),
+    'Lighthouse Point': t('Lighthouse Point'), 'West Docks': t('West Docks'), 'Clock Tower': t('Clock Tower'),
+    Lighthouse: t('Lighthouse'), Windmill: t('Windmill'),
+  };
+  const place = (n) => names[n] || n;
+  useEffect(() => {
+    const cv = mapRef.current;
+    if (!cv || !info) return;
+    const m = islandMinimap(184);
+    const g = cv.getContext('2d');
+    g.clearRect(0, 0, cv.width, cv.height);
+    g.drawImage(m.canvas, 0, 0);
+    for (const [id, lm] of Object.entries(LANDMARKS)) {
+      const [x, y] = m.toMap(lm.x, lm.y);
+      g.fillStyle = id === 'market' ? '#ffb347' : '#f4ead3';
+      g.fillRect(x - 2, y - 2, 4, 4);
+    }
+    const [px, py] = m.toMap(info.x, info.y);
+    g.fillStyle = '#ff5a4e';
+    g.beginPath();
+    g.arc(px, py, 3.2, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = '#fff';
+    g.lineWidth = 1.2;
+    g.stroke();
+  }, [info]);
+  if (!info) {
+    return (
+      <div className="overlay clear">
+        <p className="loading-dots island-loading">{t('Opening the streets')}</p>
+      </div>
+    );
+  }
+  const minutes = (tiles) => Math.max(1, Math.round(tiles / WALK_SPEED / 60));
+  return (
+    <>
+    <div className="island-hud" role="status">
+      <div className="hud-box island-where">
+        <span>{t('You are in')}</span>
+        <b>{place(info.district)}</b>
+        <small className="mono">{t('{m} min walked', { m: (info.walked / WALK_SPEED / 60).toFixed(1) })}</small>
+      </div>
+      <ul className="hud-box island-marks" aria-label={t('Landmarks')}>
+        {info.marks.map((m) => (
+          <li key={m.id}>
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" style={{ transform: `rotate(${m.angle}rad)` }}>
+              <path d="M4 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span>{place(m.name)}</span>
+            <b className="mono">{m.tiles < 5 ? t('here') : t('{m} min', { m: minutes(m.tiles) })}</b>
+          </li>
+        ))}
+      </ul>
+      <div className="hud-box island-mapbox">
+        <canvas ref={mapRef} width="184" height="103" className="island-map" aria-label={t('Map of the island')} />
+      </div>
+    </div>
+    <div className="island-actions">
+      <button className="btn btn-primary" onClick={onLeave}>{t('Play a round')}</button>
+      <button className="btn btn-ghost" onClick={onHome}>{t('Back to the market square')}</button>
+    </div>
+    </>
   );
 }
 
@@ -257,7 +422,7 @@ function Result({ round, result, onAgain }) {
       setClaim({ state: 'sending', amount: res.amount });
       const sig = await connection.sendRawTransaction(signed.serialize(), { skipPreflight: false });
       await connection.confirmTransaction({ signature: sig, blockhash: res.blockhash, lastValidBlockHeight: res.lastValidBlockHeight }, 'confirmed');
-      sfx.claim();
+      playSfx('claim');
       setClaim({ state: 'done', sig, amount: res.amount });
     } catch (e) {
       const msg = e?.message?.includes('User rejected') ? t('You closed the signing request.') : e.message || t('The claim did not go through.');
