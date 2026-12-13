@@ -99,3 +99,27 @@ test('every translation keeps its placeholders', () => {
     for (const [k, v] of Object.entries(d)) assert.equal(vars(v), vars(k), `${f}: ${k}`);
   }
 });
+
+test('two warnings from missing data do not make a thief', () => {
+  const v = judge({ mintAuthority: 'no', freezeAuthority: 'no', liquidityUsd: 3000, top10: null, gtScore: null });
+  assert.equal(v.thief, false);
+  assert.equal(v.serious, false);
+  assert.equal(v.level, 'watch');
+  assert.ok(v.flags.find((f) => f.id === 'unknown').hint);
+});
+
+test('missing data alone stays honest with a question mark', () => {
+  const v = judge({ mintAuthority: 'no', freezeAuthority: 'no', liquidityUsd: 900000, top10: null, gtScore: null });
+  assert.equal(v.thief, false);
+  assert.equal(v.level, 'honest');
+});
+
+test('only mint, freeze and honeypot are Serious', () => {
+  for (const k of ['mintAuthority', 'freezeAuthority', 'isHoneypot']) {
+    const v = judge({ [k]: 'yes' });
+    assert.equal(v.serious, true);
+    assert.equal(v.thief, true);
+  }
+  const w = judge({ mintAuthority: 'no', freezeAuthority: 'no', liquidityUsd: 3000, change24h: -80, top10: 10, gtScore: 50 });
+  assert.equal(w.serious, false);
+});

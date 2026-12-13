@@ -1,18 +1,20 @@
 # Rugcatch
 
-**An airdrop you earn by catching scam tokens, not by replying to posts.**
+**A devnet practice reward you earn by catching the tokens with red flags, not by replying to posts.**
 
 Rugcatch is a 60-second browser game set in an isometric harbour night market. Every coin walking around is a real Solana token pulled from CoinGecko's trending and new pools. The ones with red flags in their CoinGecko data (mint authority still on, freeze authority, honeypot signs, top-10 wallets holding most of the supply, and so on) play as thieves. Catch at least 3 thieves with at most 1 wrong catch, and the server replays your round and pays a CATCH reward on Solana devnet.
 
-Live: https://rugcatch.vercel.app · Track: Consumer
+Demo video (1 min 16 s): https://x.com/nayrbryanGaming/status/2132010068610809877
+
+Live: https://rugcatch.vercel.app · Repo: https://github.com/bryankwandou/rugcatch · Track: Consumer
 
 ![Rugcatch gameplay](docs/e2e/02-playing.png)
 
 ## Why
 
-- 76,469 of 100,063 new Solana tokens launched on Orca, Raydium and Meteora in the first half of 2025 were flagged as rug pulls ([arXiv 2603.24625](https://arxiv.org/abs/2603.24625)).
+- 76,469 of 100,063 new Solana tokens launched on Orca, Raydium and Meteora in the first half of 2025 were flagged as rug pulls in a research study ([arXiv 2603.24625](https://arxiv.org/abs/2603.24625)). That number is about the whole market. A thief in this game is a token with red flags, not a proven rug pull.
 - In nine large airdrops, up to 66% of dropped tokens were sold soon after landing ([arXiv 2312.02752](https://arxiv.org/abs/2312.02752)).
-- Short games that make people practise spotting a scam work better than reading about it (Anti-Phishing Phil, SOUPS 2007; Bad News, 2019).
+- Short games that make people practise spotting risk work better than reading about it (Anti-Phishing Phil, SOUPS 2007; Bad News, 2019).
 
 Reply-to-earn campaigns reward whoever runs the most accounts. Rugcatch rewards people who can tell a risky token from a clean one, and a full round costs a bot far more than a reply.
 
@@ -29,6 +31,10 @@ All calls run on the server (`api/_lib/coingecko.js`); the key never reaches the
 | `/onchain/networks/solana/pools/{pool}/ohlcv/minute` | 5-minute volatility sets how fast each coin runs, plus the sparkline on its card |
 
 The rules that turn this data into a verdict live in `src/shared/rules.js` and are the same in the game, the token check page and the Blink.
+
+### Thief versus warning
+
+**Serious** flags are mint authority still on, freeze authority still on, or a honeypot. One Serious flag is enough to play as a thief. **Warning** flags are a thin pool (under $5,000), a price drop of more than 60% in 24 hours, sellers outnumbering buyers, a low GeckoTerminal score, or a few wallets holding most of the supply. A coin with two warnings backed by real numbers also plays as a thief, labelled THIEF · Warning. Missing data (no holders, no top-10 share, no GT score) is shown with a question mark as "holder data not in this response" and never changes a coin's role. Every THIEF badge carries the line "It does not prove the team is dishonest.", and the result screen always shows: "Warning is missing or thin data. It is not a verdict that the team stole funds." 
 
 ## How Solana is used
 
@@ -82,4 +88,4 @@ Vite 5, React 18, Canvas 2D, Solana web3.js, spl-token (Token-2022), wallet-adap
 
 Rewards are devnet tokens with no cash value. A red flag is a reason to look closer, not proof that a team is dishonest. Data is cached for up to 3 minutes.
 
-Market and token security data provided by [CoinGecko](https://www.coingecko.com).
+Data powered by [CoinGecko API](https://www.coingecko.com/en/api). On-chain data provided by GeckoTerminal.

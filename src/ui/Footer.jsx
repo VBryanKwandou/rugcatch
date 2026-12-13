@@ -9,7 +9,7 @@ export function Footer() {
       <div className="footer-top">
         <div className="footer-brand">
           <Logo size={40} />
-          <p>{t('An airdrop you earn by spotting scam tokens, not by replying to posts.')}</p>
+          <p>{t('A devnet practice reward you earn by catching the tokens with red flags, not by replying to posts.')}</p>
         </div>
         <div className="footer-cols">
           <div>
@@ -28,8 +28,8 @@ export function Footer() {
       </div>
       <div className="footer-bottom">
         <a className="cg-attr" href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">
-          <span>{t('Market and token safety data provided by')}</span>
-          <img className="cg-logo" src="/coingecko.png" alt="CoinGecko" width="107" height="30" />
+          <span>{t('Data powered by')}</span>
+          <img className="cg-logo" src="/coingecko.svg" alt="CoinGecko" width="107" height="30" />
         </a>
         <span>{t('Rewards are Solana devnet tokens with no cash value.')}</span>
       </div>

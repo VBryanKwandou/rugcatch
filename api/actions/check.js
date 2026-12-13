@@ -46,7 +46,7 @@ export default async function handler(req, res) {
     if (!owner) return json(res, 400, { message: 'Connect a Solana wallet.' }, ACTION_HEADERS);
     if (!address || !BASE58.test(address)) return json(res, 400, { message: 'That is not a Solana token address.' }, ACTION_HEADERS);
     const c = await checkToken(address);
-    const head = c.thief ? `${c.symbol} plays as a THIEF.` : c.level === 'watch' ? `${c.symbol} is honest, with one thing to watch.` : `${c.symbol} plays as an honest coin.`;
+    const head = c.thief ? `${c.symbol} plays as a THIEF (${(c.flags || []).some((f) => f.severe) ? 'Serious' : 'Warning'}). It does not prove the team is dishonest.` : c.level === 'watch' ? `${c.symbol} is honest, with one thing to watch.` : `${c.symbol} plays as an honest coin.`;
     const why = (c.thief || c.level === 'watch' ? c.flags.map((f) => f.text) : c.good).slice(0, 3).join(' ');
     const tx = await buildMemoTx({ owner, memo: `rugcatch:check:${address}:${c.thief ? 'thief' : c.level}` });
     json(res, 200, { type: 'transaction', transaction: tx, message: `${head} ${why} Data: CoinGecko.` }, ACTION_HEADERS);

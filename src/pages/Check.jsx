@@ -74,7 +74,7 @@ export default function Check() {
               <h3>{t('What this means')}</h3>
               <p>
                 {state.coin.thief
-                  ? t('This token shows one serious flag or two warning signs. That pattern often comes before a rug pull. It does not prove the team is dishonest, but it is a reason to stop and look again.')
+                  ? t('This token shows one Serious flag or two warning signs backed by real numbers. It does not prove the team is dishonest. It is a reason to stop and look again.')
                   : state.coin.level === 'watch'
                     ? t('One warning sign on its own does not make a thief. Keep an eye on it, especially if a second sign appears.')
                     : t('No warning signs in its CoinGecko data right now. That is a good start, not a guarantee.')}
@@ -84,7 +84,7 @@ export default function Check() {
                 <a className="btn btn-ghost" href={`https://dial.to/?action=solana-action:https://rugcatch.vercel.app/api/actions/check&cluster=devnet`} target="_blank" rel="noreferrer">{t('Check from a Blink')}</a>
                 <Link className="btn btn-primary" to="/play">{t('Practise in a round')}</Link>
               </div>
-              <CgAttribution />
+              <CgAttribution onchain />
             </div>
           </div>
         )}

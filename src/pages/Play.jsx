@@ -481,10 +481,11 @@ function Result({ round, result, onAgain }) {
         </div>
 
         <div className="result-actions">
-          <button className="btn btn-primary" onClick={onAgain}>{t('Play another round')}</button>
+          <button className="btn btn-primary btn-lg" onClick={onAgain}>{t('Play another round')}</button>
+          <Link className="btn btn-primary btn-lg" to={`/check?address=${encodeURIComponent((round.coins.find((c, i) => caughtSet.has(i) && c.thief) || round.coins.find((c) => c.thief) || round.coins[0]).token)}`}>{t('Check a token')}</Link>
           <a className="btn btn-ghost" href={`https://x.com/intent/post?text=${shareText}&url=${shareUrl}`} target="_blank" rel="noreferrer">{t('Share on X')}</a>
-          <Link className="btn btn-ghost" to="/check">{t('Check a token')}</Link>
         </div>
+        <p className="warning-note">{t('Warning is missing or thin data. It is not a verdict that the team stole funds.')}</p>
 
         <h3 className="result-sub">{t('What each coin was hiding')}</h3>
         <div className="card-grid">
@@ -492,7 +493,7 @@ function Result({ round, result, onAgain }) {
             <CoinCard key={c.token} coin={c} index={i} caught={caughtSet.has(i)} wrong={false} />
           ))}
         </div>
-        <div className="center-row"><CgAttribution /></div>
+        <div className="center-row"><CgAttribution onchain /></div>
       </div>
     </div>
   );

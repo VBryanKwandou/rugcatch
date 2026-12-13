@@ -61,8 +61,9 @@ export const RULES = [
   {
     id: 'unknown',
     severe: false,
+    hint: true,
     test: (t) => t.top10 == null && t.gtScore == null,
-    text: () => 'There is no holder data or trust score for it yet, so nobody can see who owns it.',
+    text: () => 'Holder data and trust score are not in this response yet. This is a question mark, not a red flag.',
   },
 ];
 
@@ -74,15 +75,25 @@ export const GOOD_SIGNS = [
   { test: (t) => t.gtScore != null && t.gtScore >= 60, text: (t) => `GeckoTerminal trust score of ${Math.round(t.gtScore)}.` },
 ];
 
-/** @returns {{thief:boolean, level:'thief'|'watch'|'honest', flags:{id:string,severe:boolean,text:string}[], good:string[]}} */
+/**
+ * Serious flags (mint, freeze, honeypot) are the only ones that fail a coin on their own.
+ * Warnings are thin or missing data. Missing data ("unknown") is a hint with a question mark
+ * and never changes the role. A coin plays as a thief with one Serious flag, or with two
+ * warnings backed by real numbers. A thief is a coin with red flags, not a proven rug pull.
+ * @returns {{thief:boolean, level:'thief'|'watch'|'honest', serious:boolean, flags:{id:string,severe:boolean,hint?:boolean,text:string}[], good:string[]}}
+ */
 export function judge(t) {
-  const flags = RULES.filter((r) => safe(() => r.test(t))).map((r) => ({ id: r.id, severe: r.severe, text: r.text(t) }));
+  const flags = RULES.filter((r) => safe(() => r.test(t))).map((r) => ({ id: r.id, severe: r.severe, ...(r.hint ? { hint: true } : {}), text: r.text(t) }));
   const good = GOOD_SIGNS.filter((g) => safe(() => g.test(t))).map((g) => (typeof g.text === 'function' ? g.text(t) : g.text));
-  const severe = flags.some((f) => f.severe);
-  const thief = severe || flags.length >= 2;
-  const level = thief ? 'thief' : flags.length === 1 ? 'watch' : 'honest';
-  return { thief, level, flags, good };
+  const serious = flags.some((f) => f.severe);
+  const warnings = flags.filter((f) => !f.severe && !f.hint).length;
+  const thief = serious || warnings >= 2;
+  const level = thief ? 'thief' : warnings === 1 ? 'watch' : 'honest';
+  return { thief, level, serious, flags, good };
 }
+
+export const NOT_PROOF = 'It does not prove the team is dishonest.';
+export const WARNING_NOTE = 'Warning is missing or thin data. It is not a verdict that the team stole funds.';
 
 function safe(fn) {
   try {

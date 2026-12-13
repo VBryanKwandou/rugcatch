@@ -148,8 +148,18 @@ export function TokenLogo({ coin, size = 40 }) {
 
 export function Verdict({ coin }) {
   const { t } = useI18n();
-  const label = coin.thief ? t('Thief') : coin.level === 'watch' ? t('Honest, watch one sign') : t('Honest');
-  return <span className={`verdict v-${coin.thief ? 'thief' : coin.level}`}>{label}</span>;
+  const serious = (coin.flags || []).some((f) => SEVERE.has(f.id));
+  if (coin.thief) {
+    return (
+      <span className="verdict-wrap">
+        <span className="verdict v-thief">THIEF</span>
+        <span className={`verdict-kind ${serious ? 'k-serious' : 'k-warning'}`}>{serious ? t('Serious') : t('Warning')}</span>
+        <small className="verdict-note">{t('It does not prove the team is dishonest.')}</small>
+      </span>
+    );
+  }
+  const label = coin.level === 'watch' ? t('Honest, watch one sign') : t('Honest');
+  return <span className={`verdict v-${coin.level}`}>{label}</span>;
 }
 
 /** Full explanation card for one token: what CoinGecko says and why it plays as it does. */
@@ -183,9 +193,9 @@ export function CoinCard({ coin, reveal = true, caught, wrong, index = 0 }) {
       {reveal && (
         <ul className="coin-reasons">
           {(coin.flags.length ? coin.flags : []).map((f) => (
-            <li key={f.id} className={SEVERE.has(f.id) ? 'severe' : 'warn'}>
-              <FlagIcon id={f.id} size={20} />
-              <span>{t(f.text)}</span>
+            <li key={f.id} className={SEVERE.has(f.id) ? 'severe' : f.hint || f.id === 'unknown' ? 'hint' : 'warn'}>
+              {f.hint || f.id === 'unknown' ? <span className="hint-q" aria-hidden="true">?</span> : <FlagIcon id={f.id} size={20} />}
+              <span><b className="flag-kind">{SEVERE.has(f.id) ? t('Serious') : f.hint || f.id === 'unknown' ? t('Unknown') : t('Warning')}</b> {f.id === 'unknown' ? t('holder data not in this response') : t(f.text)}</span>
             </li>
           ))}
           {!coin.flags.length &&

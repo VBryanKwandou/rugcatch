@@ -131,7 +131,7 @@ const FAQ = [
   ['Is the reward real money?', 'No. During this pilot the reward is a Solana devnet token with no cash value. A project running a real campaign would fund its own pool on mainnet.'],
   ['Where does the data come from?', 'From the CoinGecko API: trending and newly created Solana pools, each token\'s safety record (mint and freeze authority, holder spread, developer holdings, honeypot check, GeckoTerminal trust score), price history and liquidity.'],
   ['Why is a thief a thief?', 'A coin runs as a thief when it has one serious flag (the creator can mint or freeze, or it cannot be sold) or two warning signs. The rule is written out on every result card.'],
-  ['Does a thief mean the token is a scam?', 'No. It means the token shows signs that often come before a rug pull. Plenty of flagged tokens survive, and plenty of clean-looking ones still fail. Use it as a reason to look closer.'],
+  ['Does a thief mean the token is a rug pull?', 'No. It means the token shows signs that often come before a rug pull. Plenty of flagged tokens survive, and plenty of clean-looking ones still fail. Use it as a reason to look closer.'],
   ['Can a bot farm the reward?', 'It is far harder than replying to a post. The server replays your full round from the recorded moves and checks it took real time. Each wallet can claim once per campaign.'],
   ['Do I need SOL to play?', 'No. Playing is free. When you claim, your wallet only signs; the campaign wallet pays the network fee.'],
 ];
@@ -150,11 +150,11 @@ export default function Landing() {
         <div className="hero-copy">
           <p className="kicker">{t('Solana · live CoinGecko data · devnet rewards')}</p>
           <h1 className="hero-title">
-            <span className="line"><span>{t('Stop replying for airdrops.')}</span></span>
+            <span className="line"><span>{t('Practise before you buy.')}</span></span>
             <span className="line accent"><span>{t('Catch the thieves.')}</span></span>
           </h1>
           <p className="hero-sub">
-            {t('Every coin in this night market is a real Solana token. The ones with red flags in their CoinGecko data run as thieves. Catch them in 60 seconds, learn what gave them away, and claim a devnet reward that a reply bot cannot farm.')}
+            {t('Every coin in this night market is a real Solana token. The ones with red flags in their CoinGecko data run as thieves. Catch them in 60 seconds, learn what gave them away, and claim a devnet practice reward that a reply bot cannot farm.')}
           </p>
           <div className="hero-cta">
             <Link to="/play" className="btn btn-primary btn-lg magnetic">
@@ -198,7 +198,7 @@ export default function Landing() {
           <Reveal className="stat" delay={0}>
             <b><CountUp to={76469} /></b>
             <span className="stat-of">{t('of {n}', { n: '100,063' })}</span>
-            <p>{t('new Solana tokens launched in the first half of 2025 were detected as rug pulls.')}</p>
+            <p>{t('new Solana tokens launched in the first half of 2025 were detected as rug pulls in a research study. A thief in this game is a token with red flags, not a proven rug pull.')}</p>
             <a href="https://arxiv.org/abs/2603.24625" target="_blank" rel="noreferrer">arXiv 2603.24625</a>
           </Reveal>
           <Reveal className="stat" delay={120}>
@@ -306,7 +306,7 @@ export default function Landing() {
       <section className="section research" id="research">
         <Reveal className="section-head">
           <p className="eyebrow">{t('Why a game')}</p>
-          <h2>{t('People spot scams better after they practise on them.')}</h2>
+          <h2>{t('People catch the tokens with red flags better after they practise on them.')}</h2>
         </Reveal>
         <div className="cards3">
           {[
@@ -347,7 +347,7 @@ export default function Landing() {
           <h2>{t('The market opens every three minutes with new thieves.')}</h2>
           <div className="hero-cta">
             <Link to="/play" className="btn btn-primary btn-lg">{t('Play a round')}</Link>
-            <Link to="/projects" className="btn btn-ghost btn-lg">{t('Run your airdrop as a hunt')}</Link>
+            <Link to="/projects" className="btn btn-ghost btn-lg">{t('Run your token drop as a hunt')}</Link>
           </div>
         </Reveal>
       </section>
