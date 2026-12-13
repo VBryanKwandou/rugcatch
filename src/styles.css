@@ -583,7 +583,7 @@ p { margin: 0; }
 .verdict-wrap { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 4px; margin-left: auto; max-width: 52%; text-align: right; }
 .verdict-kind { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 6px; }
 .verdict-kind.k-serious { background: rgba(255, 92, 92, .16); color: #ff8a8a; }
-.verdict-kind.k-warning { background: rgba(255, 196, 77, .16); color: #ffc44d; }
+.verdict-kind.k-warning { background: rgba(255, 176, 32, .18); color: #c77700; }
 .verdict-note { font-size: 11px; line-height: 1.3; opacity: .8; }
 .coin-reasons li.hint { opacity: .85; }
 .hint-q { display: inline-grid; place-items: center; width: 20px; height: 20px; flex: none; border-radius: 50%; border: 1.5px solid currentColor; font-weight: 700; font-size: 12px; }
