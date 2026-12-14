@@ -8,8 +8,6 @@ Demo video (1 min 16 s): https://x.com/nayrbryanGaming/status/213201006861080987
 
 Live: https://rugcatch.vercel.app · Repo: https://github.com/bryankwandou/rugcatch · Track: Consumer
 
-![Rugcatch gameplay](docs/e2e/02-playing.png)
-
 ## Why
 
 - 76,469 of 100,063 new Solana tokens launched on Orca, Raydium and Meteora in the first half of 2025 were flagged as rug pulls in a research study ([arXiv 2603.24625](https://arxiv.org/abs/2603.24625)). That number is about the whole market. A thief in this game is a token with red flags, not a proven rug pull.
@@ -34,11 +32,11 @@ The rules that turn this data into a verdict live in `src/shared/rules.js` and a
 
 ### Thief versus warning
 
-**Serious** flags are mint authority still on, freeze authority still on, or a honeypot. One Serious flag is enough to play as a thief. **Warning** flags are a thin pool (under $5,000), a price drop of more than 60% in 24 hours, sellers outnumbering buyers, a low GeckoTerminal score, or a few wallets holding most of the supply. A coin with two warnings backed by real numbers also plays as a thief, labelled THIEF · Warning. Missing data (no holders, no top-10 share, no GT score) is shown with a question mark as "holder data not in this response" and never changes a coin's role. Every THIEF badge carries the line "It does not prove the team is dishonest.", and the result screen always shows: "Warning is missing or thin data. It is not a verdict that the team stole funds." 
+**Serious** flags are mint authority still on, freeze authority still on, or a honeypot. One Serious flag is enough to play as a thief. **Warning** flags are a thin pool (under $5,000), a price drop of more than 60% in 24 hours, sellers outnumbering buyers, a low GeckoTerminal score, or a few wallets holding most of the supply. Two warnings never make a thief: a thin pool and a low GeckoTerminal score usually move together. A coin needs three measured warnings to play as a thief, labelled THIEF · Warning. We use warnings at all because Serious flags are rare on live Solana pools: on 13 December, 0 of 80 trending and new-pool tokens still had mint or freeze authority, and we keep the line-up live instead of switching to a static list. Missing data (no holders, no top-10 share, no GT score) is shown with a question mark as "holder data not in this response" and never changes a coin's role. Every THIEF badge carries the line "It does not prove the team is dishonest.", and the result screen always shows: "Warning is missing or thin data. It is not a verdict that the team stole funds." 
 
 ## How Solana is used
 
-- **CATCH reward token**: Token-2022 mint `8RsbSntrsLL9osKeC8j47RBs5B1bSgL3xnEs1xDtkGaX` on devnet, fixed supply of 1,000,000, mint authority revoked, on-chain metadata.
+- **CATCH reward token**: Token-2022 mint `8RsbSntrsLL9osKeC8j47RBs5B1bSgL3xnEs1xDtkGaX` on devnet, fixed supply of 1,000,000, mint authority revoked. Claims transfer pre-minted CATCH from the campaign treasury rather than minting new tokens.
 - **Server-replayed claims** (`api/claim.js`): the round is signed (HMAC) when issued; on claim the server replays every recorded move with the same deterministic simulation (`src/shared/sim.js`), checks the round was not faster than real time, then builds a transfer from the campaign wallet. The player co-signs; the campaign wallet pays the fee.
 - **One claim per wallet, no database**: the server checks the wallet's CATCH balance and the memos on recent campaign transactions (`rugcatch:claim:<round>:<caught>/<thieves>:<wallet>`). The "Recent catches" feed on the landing page is built from the same memos.
 - **Blink / Solana Action** (`api/actions/check.js`, `public/actions.json`): paste a token address in a Blink, sign a free memo, get a plain-language verdict inside the post.
@@ -50,9 +48,8 @@ End-to-end run (`npm run e2e`) on a production build with a test wallet: play a 
 
 | | |
 | --- | --- |
-| ![briefing](docs/e2e/01-briefing.png) | ![result](docs/e2e/03-result.png) |
-| ![wallet](docs/e2e/04-wallet-modal.png) | ![claimed](docs/e2e/05-claimed.png) |
-| ![token check](docs/e2e/06-token-check.png) | ![light mode](docs/e2e/07-light-mode.png) |
+| ![gameplay](docs/e2e/02-playing.png) | ![briefing](docs/e2e/01-briefing.png) |
+| ![claimed](docs/e2e/05-claimed.png) | ![token check](docs/e2e/06-token-check.png) |
 
 Devnet transactions from that run:
 - Reward claim: [5y6H9U…D7bXA](https://explorer.solana.com/tx/5y6H9UrNxhM9Ji71i4c48JvrtiHKFiZEzzxmrJpCk2RoRmsLHMz4o6gAr7zxbqC3kTtqYFzxuBvHC8pDXvdD7bXA?cluster=devnet)
@@ -88,4 +85,8 @@ Vite 5, React 18, Canvas 2D, Solana web3.js, spl-token (Token-2022), wallet-adap
 
 Rewards are devnet tokens with no cash value. A red flag is a reason to look closer, not proof that a team is dishonest. Data is cached for up to 3 minutes.
 
-Data powered by [CoinGecko API](https://www.coingecko.com/en/api). On-chain data provided by GeckoTerminal.
+Data powered by [CoinGecko API](https://www.coingecko.com/en/api). On-chain data provided by [GeckoTerminal](https://www.geckoterminal.com).
+
+## Built during the hackathon
+
+Rugcatch was built from 1 December 2026 onwards for the Long Tail hackathon Consumer Apps track on Solana. All code, artwork, rules, and tests live in this repository.

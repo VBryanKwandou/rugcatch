@@ -130,7 +130,7 @@ function ago(ms, t) {
 const FAQ = [
   ['Is the reward real money?', 'No. During this pilot the reward is a Solana devnet token with no cash value. A project running a real campaign would fund its own pool on mainnet.'],
   ['Where does the data come from?', 'From the CoinGecko API: trending and newly created Solana pools, each token\'s safety record (mint and freeze authority, holder spread, developer holdings, honeypot check, GeckoTerminal trust score), price history and liquidity.'],
-  ['Why is a thief a thief?', 'A coin runs as a thief when it has one serious flag (the creator can mint or freeze, or it cannot be sold) or two warning signs. The rule is written out on every result card.'],
+  ['Why is a thief a thief?', 'A coin runs as a thief when it has one Serious flag (the creator can mint or freeze, or it cannot be sold) or three measured warning signs. One or two warnings never make a thief, and missing data never counts. It does not prove the team is dishonest.'],
   ['Does a thief mean the token is a rug pull?', 'No. It means the token shows signs that often come before a rug pull. Plenty of flagged tokens survive, and plenty of clean-looking ones still fail. Use it as a reason to look closer.'],
   ['Can a bot farm the reward?', 'It is far harder than replying to a post. The server replays your full round from the recorded moves and checks it took real time. Each wallet can claim once per campaign.'],
   ['Do I need SOL to play?', 'No. Playing is free. When you claim, your wallet only signs; the campaign wallet pays the network fee.'],
@@ -210,7 +210,7 @@ export default function Landing() {
           <Reveal className="stat live" delay={240}>
             <b>{round ? <><CountUp to={thieves} duration={900} /> / {coins.length}</> : '…'}</b>
             <span className="stat-of">{t('live, updated every 3 minutes')}</span>
-            <p>{t("tokens in today's trending and new-pool line-up carry one serious flag or two warning signs.")}</p>
+            <p>{t("tokens in today's trending and new-pool line-up carry one Serious flag or three warning signs.")}</p>
             <CgAttribution compact />
           </Reveal>
         </div>
@@ -223,7 +223,7 @@ export default function Landing() {
         </Reveal>
         <div className="steps">
           {[
-            ['01', t('Read the clues'), t('Each coin carries a tag of icons pulled from its CoinGecko safety data. One red icon, or two amber ones, means thief.'), ['mint', 'top10', 'thin']],
+            ['01', t('Read the clues'), t('Each coin carries a tag of icons pulled from its CoinGecko safety data. One red icon, or three amber ones, means thief.'), ['mint', 'top10', 'thin']],
             ['02', t('Catch the thieves'), t('Use WASD, the arrow keys, or hold your finger where you want to go. Grab an honest coin and you lose five seconds.'), ['crash', 'exit']],
             ['03', t('Claim and share'), t('Catch three thieves with one mistake at most. The server replays your round, your wallet signs, and the reward lands on Solana devnet.'), ['dev']],
           ].map(([n, title, body, icons], i) => (
@@ -241,7 +241,7 @@ export default function Landing() {
         <Reveal className="section-head">
           <p className="eyebrow">{t('The clue sheet')}</p>
           <h2>{t('Ten signs, each one read straight from CoinGecko.')}</h2>
-          <p className="section-sub">{t('Red signs are serious on their own. Amber signs count when two show up together.')}</p>
+          <p className="section-sub">{t('Red signs are serious on their own. Amber signs count when three show up together.')}</p>
         </Reveal>
         <div className="clue-grid">
           {Object.entries(FLAG_INFO).map(([id, info], i) => (
@@ -266,7 +266,7 @@ export default function Landing() {
           {coins.length ? coins.map((c, i) => <FlipCard key={c.token} coin={c} index={i} />) : Array.from({ length: 8 }, (_, i) => <div className="flip skeleton" key={i} />)}
         </div>
         <div className="center-row">
-          <CgAttribution />
+          <CgAttribution onchain />
         </div>
       </section>
 

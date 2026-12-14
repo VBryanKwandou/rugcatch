@@ -302,7 +302,7 @@ function Brief({ round, onStart, onWalk }) {
         <p className="eyebrow">{t('Your briefing')}</p>
         <h2>{t('{n} thieves are hiding among {m} coins.', { n: thieves, m: round.coins.length })}</h2>
         <p className="brief-rule">
-          <FlagIcon id="mint" size={20} /> {t('One red clue is enough.')} <span className="sep" /> <FlagIcon id="top10" size={20} /><FlagIcon id="thin" size={20} /> {t('Two amber clues make a thief.')}
+          <FlagIcon id="mint" size={20} /> {t('One red clue is enough.')} <span className="sep" /> <FlagIcon id="top10" size={20} /><FlagIcon id="thin" size={20} /><FlagIcon id="crash" size={20} /> {t('Three amber clues make a thief.')}
         </p>
         <div className="brief-legend">
           {Object.entries(FLAG_INFO).map(([id, info]) => (

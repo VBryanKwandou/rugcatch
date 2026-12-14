@@ -123,3 +123,12 @@ test('only mint, freeze and honeypot are Serious', () => {
   const w = judge({ mintAuthority: 'no', freezeAuthority: 'no', liquidityUsd: 3000, change24h: -80, top10: 10, gtScore: 50 });
   assert.equal(w.serious, false);
 });
+
+test('two measured warnings stay honest, three make a Warning thief', () => {
+  const two = judge({ mintAuthority: 'no', freezeAuthority: 'no', liquidityUsd: 3000, gtScore: 12, top10: 20 });
+  assert.equal(two.thief, false);
+  assert.equal(two.level, 'watch');
+  const three = judge({ mintAuthority: 'no', freezeAuthority: 'no', liquidityUsd: 3000, gtScore: 12, top10: 20, change24h: -80 });
+  assert.equal(three.thief, true);
+  assert.equal(three.serious, false);
+});

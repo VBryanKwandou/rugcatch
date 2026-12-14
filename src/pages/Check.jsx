@@ -74,9 +74,9 @@ export default function Check() {
               <h3>{t('What this means')}</h3>
               <p>
                 {state.coin.thief
-                  ? t('This token shows one Serious flag or two warning signs backed by real numbers. It does not prove the team is dishonest. It is a reason to stop and look again.')
+                  ? t('This token shows one Serious flag or three measured warning signs. It does not prove the team is dishonest. It is a reason to stop and look again.')
                   : state.coin.level === 'watch'
-                    ? t('One warning sign on its own does not make a thief. Keep an eye on it, especially if a second sign appears.')
+                    ? t('One or two warning signs do not make a thief. Keep an eye on it, especially if more signs appear.')
                     : t('No warning signs in its CoinGecko data right now. That is a good start, not a guarantee.')}
               </p>
               <div className="check-links">

@@ -1,5 +1,6 @@
 import { Link } from '../router.jsx';
 import { Logo } from './Logo.jsx';
+import { CgAttribution } from './CgAttribution.jsx';
 import { useI18n } from '../i18n/index.jsx';
 
 export function Footer() {
@@ -27,10 +28,7 @@ export function Footer() {
         </div>
       </div>
       <div className="footer-bottom">
-        <a className="cg-attr" href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">
-          <span>{t('Data powered by')}</span>
-          <img className="cg-logo" src="/coingecko.svg" alt="CoinGecko" width="107" height="30" />
-        </a>
+        <CgAttribution onchain />
         <span>{t('Rewards are Solana devnet tokens with no cash value.')}</span>
       </div>
     </footer>

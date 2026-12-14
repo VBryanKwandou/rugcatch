@@ -117,13 +117,17 @@ async function makeDeck() {
     const more = await mapLimit(pick(await newPools(2).catch(() => [])).slice(0, 12), 10, async (row) => profileToken(row, await tokenInfo(row.token)));
     profiled = profiled.concat(more);
   }
+  if (profiled.filter((p) => p.verdict.thief).length < 3) {
+    const more = await mapLimit(pick(await newPools(3).catch(() => [])).slice(0, 12), 10, async (row) => profileToken(row, await tokenInfo(row.token)));
+    profiled = profiled.concat(more);
+  }
   // clearest evidence first, and no two thieves with the same symbol in one round
   const symbols = new Set();
   const unique = (p) => !symbols.has(p.symbol) && symbols.add(p.symbol);
   const thieves = profiled.filter((p) => p.verdict.thief).sort((a, b) => evidence(b.verdict) - evidence(a.verdict)).filter(unique);
   const honest = profiled.filter((p) => !p.verdict.thief).sort((a, b) => (b.verdict.level === 'watch') - (a.verdict.level === 'watch') || (b.liquidityUsd || 0) - (a.liquidityUsd || 0)).filter(unique);
   const nThieves = Math.min(thieves.length, Math.max(4, COINS_PER_ROUND - honest.length));
-  // two "watch" coins at most: honest coins with one warning sign teach that one flag is not enough
+  // two "watch" coins at most: honest coins with one or two warnings teach that warnings alone are not enough
   const watch = honest.filter((p) => p.verdict.level === 'watch').slice(0, 2);
   const clean = honest.filter((p) => p.verdict.level !== 'watch');
   const honestPick = [...watch, ...clean].slice(0, COINS_PER_ROUND - nThieves);

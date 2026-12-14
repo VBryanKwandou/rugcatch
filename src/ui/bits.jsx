@@ -76,9 +76,11 @@ export function Reveal({ as: Tag = 'div', className = '', delay = 0, children, .
 
 export function CountUp({ to, duration = 1600, format = (v) => Math.round(v).toLocaleString('en-US') }) {
   const ref = useRef(null);
-  const [val, setVal] = useState(0);
+  const [val, setVal] = useState(to);
   useEffect(() => {
+    setVal(to);
     const el = ref.current;
+    if (!el || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     let raf;
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
@@ -158,7 +160,7 @@ export function Verdict({ coin }) {
       </span>
     );
   }
-  const label = coin.level === 'watch' ? t('Honest, watch one sign') : t('Honest');
+  const label = coin.level === 'watch' ? t('Honest, watch warning signs') : t('Honest');
   return <span className={`verdict v-${coin.level}`}>{label}</span>;
 }
 

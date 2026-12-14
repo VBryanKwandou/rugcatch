@@ -77,9 +77,11 @@ export const GOOD_SIGNS = [
 
 /**
  * Serious flags (mint, freeze, honeypot) are the only ones that fail a coin on their own.
- * Warnings are thin or missing data. Missing data ("unknown") is a hint with a question mark
- * and never changes the role. A coin plays as a thief with one Serious flag, or with two
- * warnings backed by real numbers. A thief is a coin with red flags, not a proven rug pull.
+ * Warnings are thin data. Missing data ("unknown") is a hint with a question mark and never
+ * changes the role. Two warnings never make a thief on their own: a thin pool and a low
+ * GeckoTerminal score usually move together, so a pair of them is one story, not two.
+ * A coin plays as a thief with one Serious flag, or with three measured warnings.
+ * A thief is a coin with red flags, not a proven rug pull.
  * @returns {{thief:boolean, level:'thief'|'watch'|'honest', serious:boolean, flags:{id:string,severe:boolean,hint?:boolean,text:string}[], good:string[]}}
  */
 export function judge(t) {
@@ -87,10 +89,13 @@ export function judge(t) {
   const good = GOOD_SIGNS.filter((g) => safe(() => g.test(t))).map((g) => (typeof g.text === 'function' ? g.text(t) : g.text));
   const serious = flags.some((f) => f.severe);
   const warnings = flags.filter((f) => !f.severe && !f.hint).length;
-  const thief = serious || warnings >= 2;
-  const level = thief ? 'thief' : warnings === 1 ? 'watch' : 'honest';
+  const thief = serious || warnings >= WARNINGS_FOR_THIEF;
+  const level = thief ? 'thief' : warnings >= 1 ? 'watch' : 'honest';
   return { thief, level, serious, flags, good };
 }
+
+/** Measured warnings needed to play as a thief when there is no Serious flag. */
+export const WARNINGS_FOR_THIEF = 3;
 
 export const NOT_PROOF = 'It does not prove the team is dishonest.';
 export const WARNING_NOTE = 'Warning is missing or thin data. It is not a verdict that the team stole funds.';
