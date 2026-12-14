@@ -51,6 +51,8 @@ End-to-end run (`npm run e2e`) on a production build with a test wallet: play a 
 | ![gameplay](docs/e2e/02-playing.png) | ![briefing](docs/e2e/01-briefing.png) |
 | ![claimed](docs/e2e/05-claimed.png) | ![token check](docs/e2e/06-token-check.png) |
 
+More screenshots from that run: [Result](docs/e2e/03-result.png) · [Wallet modal](docs/e2e/04-wallet-modal.png) · [Light mode](docs/e2e/07-light-mode.png)
+
 Devnet transactions from that run:
 - Reward claim: [5y6H9U…D7bXA](https://explorer.solana.com/tx/5y6H9UrNxhM9Ji71i4c48JvrtiHKFiZEzzxmrJpCk2RoRmsLHMz4o6gAr7zxbqC3kTtqYFzxuBvHC8pDXvdD7bXA?cluster=devnet)
 - Blink check: [HbrtJr…5JQH1](https://explorer.solana.com/tx/HbrtJrXJJpyvFvJyFF6k1Xau1VZMTnuyWUCiVyCRVUsRYKP31hmMj56LGL1XSyQboPEGPqWSU5s8Swhu5B5JQH1?cluster=devnet)
