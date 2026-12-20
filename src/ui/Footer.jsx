@@ -21,8 +21,7 @@ export function Footer() {
           </div>
           <div>
             <h4>{t('Build')}</h4>
-            <a href="https://github.com/bryankwandou/rugcatch" target="_blank" rel="noreferrer">GitHub</a>
-            <a href="https://dial.to/?action=solana-action:https://rugcatch.vercel.app/api/actions/check&cluster=devnet" target="_blank" rel="noreferrer">{t('Open the Blink')}</a>
+            <a href="https://github.com/VBryanKwandou/rugcatch" target="_blank" rel="noreferrer">GitHub</a>
             <a href="/api/health" target="_blank" rel="noreferrer">{t('System status')}</a>
           </div>
         </div>

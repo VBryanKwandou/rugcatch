@@ -288,7 +288,7 @@ export default function Landing() {
           <p className="eyebrow">{t('Blink')}</p>
           <h2>{t('Check a token without leaving X.')}</h2>
           <p>{t('Rugcatch ships a Solana Action. Paste a token address into the Blink, sign a free memo, and get the verdict in plain words right inside the post. The fee is covered by the campaign wallet.')}</p>
-          <a className="btn btn-ghost" href="https://dial.to/?action=solana-action:https://rugcatch.vercel.app/api/actions/check&cluster=devnet" target="_blank" rel="noreferrer">{t('Open the Blink on dial.to')}</a>
+          <Link className="btn btn-ghost" to="/check">{t('Check a token')}</Link>
         </Reveal>
         <Reveal className="blink-mock" delay={120}>
           <div className="blink-card">
@@ -310,7 +310,7 @@ export default function Landing() {
         </Reveal>
         <div className="cards3">
           {[
-            ['Anti-Phishing Phil', 'Sheng et al., SOUPS 2007', t('A short game about spotting fake web links improved how well people caught phishing URLs, compared with reading the usual training material.'), 'https://cups.cs.cmu.edu/soups/2007/proceedings/p88_sheng.pdf'],
+            ['Anti-Phishing Phil', 'Sheng et al., SOUPS 2007', t('A short game about spotting fake web links improved how well people caught phishing URLs, compared with reading the usual training material.'), 'https://doi.org/10.1145/1280680.1280692'],
             ['Bad News', 'Roozenbeek & van der Linden, 2019', t('Players who spent 15 minutes producing fake news in a game rated real misinformation as less reliable afterwards. The authors call it a psychological vaccine.'), 'https://www.nature.com/articles/s41599-019-0279-9'],
             ['The Sybil Attack', 'Douceur, IPTPS 2002', t('Without a cost per identity, one person can pose as thousands. A full round of play is that cost, and it is far higher than writing a reply.'), 'https://www.microsoft.com/en-us/research/publication/the-sybil-attack/'],
           ].map(([title, cite, body, href], i) => (

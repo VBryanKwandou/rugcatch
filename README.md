@@ -6,7 +6,7 @@ Rugcatch is a 60-second browser game set in an isometric harbour night market. E
 
 Demo video (1 min 16 s): https://x.com/nayrbryanGaming/status/2132010068610809877
 
-Live: https://rugcatch.vercel.app · Repo: https://github.com/bryankwandou/rugcatch · Track: Consumer
+Live: https://rugcatch.vercel.app · Repo: https://github.com/VBryanKwandou/rugcatch · Track: Consumer
 
 ## Why
 

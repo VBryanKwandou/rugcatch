@@ -81,7 +81,6 @@ export default function Check() {
               </p>
               <div className="check-links">
                 <a className="btn btn-ghost" href={`https://www.geckoterminal.com/solana/tokens/${state.coin.token}`} target="_blank" rel="noreferrer">{t('Open on GeckoTerminal')}</a>
-                <a className="btn btn-ghost" href={`https://dial.to/?action=solana-action:https://rugcatch.vercel.app/api/actions/check&cluster=devnet`} target="_blank" rel="noreferrer">{t('Check from a Blink')}</a>
                 <Link className="btn btn-primary" to="/play">{t('Practise in a round')}</Link>
               </div>
               <CgAttribution onchain />
